@@ -1,13 +1,16 @@
-import {createUserWithEmailAndPassword, GithubAuthProvider, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signInWithPopup, updateProfile } from "firebase/auth";
+import {createUserWithEmailAndPassword, FacebookAuthProvider, GithubAuthProvider, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signInWithPopup, updateProfile } from "firebase/auth";
 import React, { useRef, useState } from 'react';
 import { auth } from "../../Firebase/Firebase.config";
-import { FaEye, FaEyeSlash, FaGithub, FaGoogle } from "react-icons/fa";
+import { FaEye, FaEyeSlash, FaFacebook, FaGithub, FaGoogle } from "react-icons/fa";
 import { Link } from "react-router";
 import { FcGoogle } from "react-icons/fc";
 
 
+
 const googleProvider=new GoogleAuthProvider();
+const faceBookProvider=new FacebookAuthProvider();
 const gitHubProvider=new GithubAuthProvider();
+
 
 const Register = () => {
 
@@ -23,12 +26,21 @@ const name=e.target.name.value;
 const photo=e.target.photo.value;
 const email=e.target.email.value;
 const password=e.target.password.value;
+const terms=e.target.terms.checked;
 
-console.log(email, password, name, photo);
+console.log(email, password, name, photo, terms);
 
 // default setSuccess and setError
 setSuccess(false);
 setError('');
+
+
+// fill the checkbox
+
+if(!terms){
+    setError('Do you accept our all terms & conditions?');
+    return;
+}
 
 //password check with regex
 
@@ -87,6 +99,7 @@ const handleShowPassword=()=>{
 setShowPassword(!showPassword)
 }
 
+
 // forgot password
 
 const handleForgotPassword=()=>{
@@ -116,6 +129,20 @@ const handleSignInWithGoogle=()=>{
     })
     .catch(error=>{
         console.log(error);
+    })
+}
+
+// sign in with facebook
+
+const handleSignInWithFacebook=()=>{
+    console.log('sign in with Facebook');
+
+    signInWithPopup(auth, faceBookProvider)
+    .then(result=>{
+        console.log(result.user);
+    })
+    .catch(error=>{
+        console.log(error.message);
     })
 }
 
@@ -164,6 +191,12 @@ const handleSignInWithGitHub=()=>{
           <button type="button" onClick={handleShowPassword} className="absolute top-8 right-4">{ showPassword? <FaEye></FaEye>: <FaEyeSlash></FaEyeSlash> }</button>
           </div>
 
+          {/* terms checkbox */}
+          <label className="label">
+    <input type="checkbox" className="checkbox" name="terms" />
+    Accept our all terms & conditions.
+  </label>
+
           {/* forgot password */}
           <div onClick={handleForgotPassword} type='button'><a className="link link-hover">Forgot password?</a></div>
           {
@@ -182,6 +215,11 @@ const handleSignInWithGitHub=()=>{
         {/* sign in with google */}
         <div className="text-center">
             <button onClick={handleSignInWithGoogle} className="btn btn-xs sm:btn-sm lg:btn-md"> <FcGoogle></FcGoogle> Sign In With Google</button>
+        </div>
+
+        {/* sign in with facebook */}
+         <div className="text-center">
+            <button onClick={handleSignInWithFacebook} className="btn btn-xs sm:btn-sm lg:btn-md"> <FaFacebook></FaFacebook> Sign In With facebook</button>
         </div>
 
         {/* sign in with gitHub */}
